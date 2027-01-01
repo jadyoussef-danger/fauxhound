@@ -40,8 +40,8 @@ Supported files: JPG, PNG, WebP, BMP, GIF, TIFF, AVIF, MP4, MOV, MKV, WebM, AVI,
 | Verdict | Meaning |
 |---|---|
 | AI label found in file | The file carries a label or settings left by an AI tool. Strong evidence, but labels can be faked |
-| Likely AI-generated | The model scored it 80% or higher |
-| Uncertain | The model scored it between 20% and 80% |
+| Likely AI-generated | The model scored it 80% or higher, or 97% or higher for text |
+| Uncertain | The score is in between, so treat it as no answer |
 | No strong signs of AI | The model scored it 20% or lower. This does not prove it is real |
 
 ## How it works
@@ -50,6 +50,32 @@ Supported files: JPG, PNG, WebP, BMP, GIF, TIFF, AVIF, MP4, MOV, MKV, WebM, AVI,
   Fauxhound also looks for Content Credentials and IPTC AI labels, Stable Diffusion settings and ComfyUI workflows.
 - **Videos** are sampled at evenly spaced frames, and each frame is scored as an image. The result is the middle score.
 - **Text** is scored in chunks by [Vanguard](https://huggingface.co/ShantanuT01/vanguard-ai-text-detector).
+
+## Accuracy
+
+These are small spot checks run on 1 January 2027, not a benchmark. Expect different results on your own files.
+
+| Samples | Correct | Uncertain | Wrong |
+|---|---|---|---|
+| 16 AI images | 10 | 1 | 5 missed |
+| 12 real photos | 12 | 0 | 0 |
+| 6 AI videos | 4 | 1 | 1 missed |
+| 6 real videos | 4 | 1 | 1 false alarm |
+| 16 AI texts | 16 | 0 | 0 |
+| 22 human texts | 5 | 17 | 0 |
+
+- Four of the AI videos were caught by the AI label in the file. Many websites strip these labels, and without them
+  one of the four would have been uncertain.
+- The model often gives formal human writing a high score. Of 18 human-written scientific abstracts, 17 came out
+  uncertain. At an 80% cutoff, 6 would have been wrongly flagged, which is why text needs 97%. That cutoff was chosen
+  using 20 of the texts above and then checked on the other 18.
+- The AI texts came straight from chatbots. Edited or paraphrased AI text is harder to catch and was not tested.
+- Images and text are from the [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) and
+  [RAID](https://huggingface.co/datasets/liamdugan/raid) datasets, plus two texts written by Claude. AI videos are from
+  Sora 2, Veo 3 and Kling.
+
+**Speed:** on an older 4-thread laptop processor with no graphics card, a video took about a minute and a text about
+10 seconds, plus up to a minute to start. An NVIDIA or Apple graphics chip is used automatically if PyTorch supports it.
 
 ## Limits
 

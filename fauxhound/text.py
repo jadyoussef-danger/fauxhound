@@ -13,7 +13,9 @@ CHUNK_TOKENS = 510  # plus two special tokens
 @functools.cache
 def _model():
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from transformers.utils import logging
 
+    logging.disable_progress_bar()
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32)
     return tokenizer, model.to(pick_device()).eval()

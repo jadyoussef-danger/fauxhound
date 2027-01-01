@@ -42,7 +42,9 @@ def crops(img, count=3):
 @functools.cache
 def _model():
     from sentence_transformers import SentenceTransformer
+    from transformers.utils import logging
 
+    logging.disable_progress_bar()
     device = pick_device()
     model = SentenceTransformer(
         MODEL,

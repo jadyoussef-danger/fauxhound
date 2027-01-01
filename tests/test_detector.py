@@ -13,7 +13,7 @@ from fauxhound import cli, image, metadata, text, video
 def fake_models(monkeypatch):
     monkeypatch.setattr(image, "score_images", lambda images, crop_count=3: [0.1] * len(images))
     monkeypatch.setattr(video, "score_images", lambda images, crop_count=3: [0.9] * len(images))
-    monkeypatch.setattr(text, "score_text", lambda value: 0.95)
+    monkeypatch.setattr(text, "score_text", lambda value: 0.99)
 
 
 def save_png(path, **chunks):
@@ -37,11 +37,18 @@ def save_video(path, frames=20):
 
 
 @pytest.mark.parametrize(
-    "score, label",
-    [(0.8, "Likely AI-generated"), (0.5, "Uncertain"), (0.2, "No strong signs of AI")],
+    "score, kind, label",
+    [
+        (0.8, "image", "Likely AI-generated"),
+        (0.8, "video", "Likely AI-generated"),
+        (0.97, "text", "Likely AI-generated"),
+        (0.96, "text", "Uncertain"),
+        (0.5, "image", "Uncertain"),
+        (0.2, "text", "No strong signs of AI"),
+    ],
 )
-def test_verdict_bands(score, label):
-    assert cli.verdict(score) == label
+def test_verdict_bands(score, kind, label):
+    assert cli.verdict(score, kind) == label
 
 
 @pytest.mark.parametrize("size", [(4000, 3000), (300, 900), (576, 576), (540, 560), (1, 1), (577, 5000)])

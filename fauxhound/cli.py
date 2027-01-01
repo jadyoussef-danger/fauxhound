@@ -10,10 +10,13 @@ IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"
 VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 TEXT_TYPES = {".txt", ".md"}
 MIN_WORDS = 75
+# Text needs a higher bar: the model gives formal human writing, such as
+# scientific abstracts, scores of 60-95%.
+LIKELY_AI = {"text": 0.97, "image": 0.8, "video": 0.8}
 
 
-def verdict(score):
-    if score >= 0.8:
+def verdict(score, kind):
+    if score >= LIKELY_AI[kind]:
         return "Likely AI-generated"
     if score <= 0.2:
         return "No strong signs of AI"
@@ -75,7 +78,7 @@ def check_file(path, frames):
 
 def finish(name, result):
     """Add the name and verdict. Metadata evidence outranks the model."""
-    label = "AI label found in file" if result["evidence"] else verdict(result["score"])
+    label = "AI label found in file" if result["evidence"] else verdict(result["score"], result["kind"])
     return {"input": name, "verdict": label, **result, "score": round(result["score"], 4)}
 
 
@@ -115,6 +118,7 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # odd file names must not crash a Windows console
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
 
     jobs = [("text", lambda: check_text(args.text))] if args.text is not None else []
     for name in args.files:
