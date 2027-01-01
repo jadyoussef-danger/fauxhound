@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fauxhound"
+version = "0.1.0"
+description = "Estimate whether text, images and videos were AI-generated. Runs locally with open models."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "av>=12",
+    "pillow>=10",
+    "sentence-transformers[image]>=5.4",
+    "torch>=2.4",
+    "transformers>=5.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+fauxhound = "fauxhound.cli:main"
+
+[tool.setuptools]
+packages = ["fauxhound"]
